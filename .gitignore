@@ -1,0 +1,17 @@
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+node_modules/
+playwright-report/
+test-results/
+*.log
+*.out
+*.test
+*.exe
+tmp/

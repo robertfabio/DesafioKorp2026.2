@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+dist
+coverage
+tmp
+*.log
+*.exe
+NFZIN_CONTEXT_INITIAL_COMPLETE.md
+teste_prático_c_ou_go_+_angular.pdf
