@@ -1,0 +1,94 @@
+<section class="page">
+  <header>
+    <span class="eyebrow">ESTOQUE</span>
+    <h1>Produtos</h1>
+    <p>Cadastre os itens disponíveis para emissão de notas.</p>
+  </header>
+  <div class="grid">
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="card__header">
+        <span>01</span>
+        <div>
+          <h2>Novo produto</h2>
+          <p>Dados básicos e saldo inicial.</p>
+        </div>
+      </div>
+      <label
+        ><span>Código</span><input formControlName="code" placeholder="PROD-001" />
+        @if (form.controls.code.touched && form.controls.code.invalid) {
+          <small>Informe um código válido.</small>
+        }
+      </label>
+      <label
+        ><span>Descrição</span><input formControlName="description" placeholder="Nome do produto" />
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <small>Informe a descrição.</small>
+        }
+      </label>
+      <label
+        ><span>Saldo inicial</span><input formControlName="initialBalance" type="number" min="0" />
+        @if (form.controls.initialBalance.touched && form.controls.initialBalance.invalid) {
+          <small>O saldo não pode ser negativo.</small>
+        }
+      </label>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Cadastrando…' : 'Cadastrar produto' }}
+      </button>
+    </form>
+    <aside class="summary" aria-live="polite">
+      @if (createdProduct(); as product) {
+        <b class="success">✓</b><span class="eyebrow">PRODUTO CADASTRADO</span>
+        <h2>{{ product.code }}</h2>
+        <p>{{ product.description }}</p>
+        <strong>{{ product.balance }} unidades disponíveis</strong>
+      } @else {
+        <b class="index">NF</b>
+        <h2>Estoque rastreável</h2>
+        <p>Produto e movimento inicial são gravados na mesma transação.</p>
+      }
+    </aside>
+  </div>
+
+  <section class="list" aria-labelledby="product-list-title">
+    <div class="list__header">
+      <div>
+        <span class="eyebrow">CATÁLOGO</span>
+        <h2 id="product-list-title">Produtos cadastrados</h2>
+      </div>
+      <strong>{{ products().length }} itens</strong>
+    </div>
+    @if (loadingProducts()) {
+      <p class="list__state">Carregando produtos…</p>
+    } @else if (products().length === 0) {
+      <p class="list__state">Nenhum produto cadastrado.</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descrição</th>
+              <th class="number">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of products(); track product.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/products', product.id]"
+                    ><strong>{{ product.code }}</strong></a
+                  >
+                </td>
+                <td>{{ product.description }}</td>
+                <td class="number">{{ product.balance }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

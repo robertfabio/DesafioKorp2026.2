@@ -1,0 +1,56 @@
+<section class="page">
+  <a routerLink="/invoices">← Notas fiscais</a>
+  <header>
+    <span>NOVA NOTA</span>
+    <h1>Emissão simplificada</h1>
+    <p>Crie a nota, adicione os produtos e revise antes do fechamento.</p>
+  </header>
+  <ol>
+    <li class="active">1. Criar</li>
+    <li [class.active]="invoice()">2. Produtos</li>
+    <li>3. Revisão</li>
+  </ol>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (!invoice()) {
+    <div class="empty">
+      <b>NF</b>
+      <h2>Começar uma nova nota</h2>
+      <p>O número sequencial será reservado pelo Billing.</p>
+      <button (click)="start()" [disabled]="busy()">
+        {{ busy() ? 'Criando…' : 'Criar nota aberta' }}
+      </button>
+    </div>
+  } @else if (invoice(); as current) {
+    <div class="workspace">
+      <form [formGroup]="form" (ngSubmit)="add()">
+        <h2>Nota #{{ current.number }}</h2>
+        <label
+          >Produto<select formControlName="productId">
+            <option value="">Selecione</option>
+            @for (product of products(); track product.id) {
+              <option [value]="product.id">{{ product.code }} — {{ product.description }}</option>
+            }
+          </select></label
+        ><label>Quantidade<input type="number" min="1" formControlName="quantity" /></label
+        ><button [disabled]="busy()">Adicionar item</button>
+      </form>
+      <aside>
+        <h2>Revisão</h2>
+        @if (current.items.length === 0) {
+          <p>Nenhum item adicionado.</p>
+        }
+        @for (item of current.items; track item.productId) {
+          <article>
+            <strong>{{ item.productCode }}</strong
+            ><span>{{ item.quantity }} un.</span>
+          </article>
+        }
+        <button class="secondary" (click)="finish()" [disabled]="current.items.length === 0">
+          Revisar nota
+        </button>
+      </aside>
+    </div>
+  }
+</section>

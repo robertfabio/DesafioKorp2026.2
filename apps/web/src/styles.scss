@@ -1,0 +1,114 @@
+@use '@fontsource-variable/montserrat';
+
+:root {
+  --korp-navy-900: #203b49;
+  --korp-navy-800: #2b4859;
+  --korp-pink-500: #fc064b;
+  --korp-blue-400: #8cb2ca;
+  --surface-50: #f8fafb;
+  --text-950: #13242d;
+  --text-700: #40545f;
+  --text-500: #71838c;
+  --border: #d8e2e7;
+  --success-600: #197a5b;
+  --danger-600: #c92a45;
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 190ms;
+  --motion-slow: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  color: var(--text-950);
+  font-family: 'Montserrat Variable', Montserrat, system-ui, sans-serif;
+  background: var(--surface-50);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  transition:
+    transform var(--motion-instant) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    filter var(--motion-fast) var(--ease-out);
+}
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 8px 20px rgb(23 45 56 / 14%);
+}
+button:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 60ms;
+}
+
+.page {
+  animation: page-reveal var(--motion-base) var(--ease-out) both;
+}
+.page article,
+.page .card,
+.page .list {
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.page article:hover {
+  border-color: var(--korp-blue-400);
+}
+
+@keyframes page-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes success-pop {
+  0% {
+    transform: scale(0.72) rotate(-7deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06) rotate(1deg);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.success,
+.success-mark {
+  animation: success-pop var(--motion-slow) var(--ease-snap) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+:focus-visible {
+  outline: 3px solid rgb(252 6 75 / 28%);
+  outline-offset: 2px;
+}

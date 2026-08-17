@@ -1,0 +1,70 @@
+<section class="page">
+  <header>
+    <div>
+      <span>FATURAMENTO</span>
+      <h1>Notas fiscais</h1>
+      <p>Crie notas e acompanhe o processo de fechamento.</p>
+    </div>
+    <button type="button" (click)="createInvoice()" [disabled]="creating()">
+      {{ creating() ? 'Criando…' : 'Nova nota' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (selectedInvoiceId()) {
+    <form class="item-form" [formGroup]="itemForm" (ngSubmit)="addItem()">
+      <div><span>ITEM DA NOTA</span><strong>Adicionar produto</strong></div>
+      <label>
+        <span>Produto</span>
+        <select formControlName="productId">
+          <option value="">Selecione</option>
+          @for (product of products(); track product.id) {
+            <option [value]="product.id">{{ product.code }} — {{ product.description }}</option>
+          }
+        </select>
+      </label>
+      <label
+        ><span>Quantidade</span><input formControlName="quantity" type="number" min="1"
+      /></label>
+      <button type="submit" [disabled]="addingItem()">
+        {{ addingItem() ? 'Adicionando…' : 'Adicionar' }}
+      </button>
+    </form>
+  }
+
+  <div class="list">
+    <div class="list__header">
+      <strong>Notas desta sessão</strong><span>{{ invoices().length }}</span>
+    </div>
+    @if (invoices().length === 0) {
+      <div class="empty">
+        <b>NF</b>
+        <h2>Nenhuma nota criada</h2>
+        <p>Crie a primeira nota para começar.</p>
+      </div>
+    } @else {
+      @for (invoice of invoices(); track invoice.id) {
+        <article
+          [class.selected]="invoice.id === selectedInvoiceId()"
+          (click)="selectInvoice(invoice.id)"
+        >
+          <div>
+            <small>NOTA</small><strong>#{{ invoice.number }}</strong>
+          </div>
+          <span class="status">● ABERTA</span>
+          <span>{{ invoice.items.length }} produtos</span>
+          @if (invoice.items.length > 0) {
+            <ul>
+              @for (item of invoice.items; track item.productId) {
+                <li>{{ item.productCode }} × {{ item.quantity }}</li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    }
+  </div>
+</section>

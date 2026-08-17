@@ -1,0 +1,121 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard" aria-label="NFZIN início"><span>N</span> NFZIN</a>
+    <nav aria-label="Navegação principal">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/products" routerLinkActive="active">Produtos</a>
+      <a routerLink="/invoices" routerLinkActive="active">Notas fiscais</a>
+      <a routerLink="/operations" routerLinkActive="active">Operações</a>
+    </nav>
+    <div class="sidebar__footer">
+      <a class="admin-link" routerLink="/admin" routerLinkActive="active">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+          <path
+            d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.97 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88L4.2 7l2.83-2.83.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 10 3.01V3h4v.08a1.7 1.7 0 0 0 1.03 1.52 1.7 1.7 0 0 0 1.88-.34l.06-.06L19.8 7l-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"
+          />
+        </svg>
+        Administração
+      </a>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div class="page-context">
+        <small>{{ context().section }}</small
+        ><strong>{{ context().title }}</strong>
+      </div>
+      <div class="topbar-actions">
+        <button
+          class="quick-search"
+          type="button"
+          (click)="toggleCommands()"
+          aria-label="Abrir busca rápida"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" /></svg
+          ><span>Busca rápida</span><kbd>Ctrl K</kbd>
+        </button>
+        <div class="notification-anchor">
+          <button
+            class="icon-button"
+            type="button"
+            aria-label="Abrir notificações"
+            [attr.aria-expanded]="notificationsOpen()"
+            (click)="toggleNotifications()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M10 21h4" />
+            </svg>
+          </button>
+          @if (notificationsOpen()) {
+            <section class="notification-panel" aria-label="Notificações">
+              <div class="panel-heading">
+                <div><small>Central</small><strong>Notificações</strong></div>
+                <button type="button" (click)="toggleNotifications()" aria-label="Fechar">×</button>
+              </div>
+              <div class="empty-notifications">
+                <span>✓</span><strong>Tudo em ordem</strong>
+                <p>Não há eventos que exijam sua atenção agora.</p>
+              </div>
+            </section>
+          }
+        </div>
+        <a
+          class="profile-link"
+          routerLink="/admin/settings"
+          aria-label="Abrir configurações do perfil"
+          ><span class="avatar">OP</span
+          ><span class="profile-copy"
+            ><small>Operador</small><strong>Perfil fiscal</strong></span
+          ></a
+        >
+      </div>
+    </header>
+    <router-outlet />
+  </main>
+</div>
+
+@if (commandOpen()) {
+  <div class="command-backdrop" (click)="closeOverlays()">
+    <section
+      class="command-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Busca rápida"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="command-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+        <input
+          autofocus
+          type="search"
+          placeholder="Ir para uma página ou ação…"
+          [value]="query()"
+          (input)="updateQuery($event)"
+        /><kbd>ESC</kbd>
+      </div>
+      <div class="command-results">
+        <small class="results-label">Navegação</small>
+        @for (command of filteredCommands(); track command.path) {
+          <button type="button" (click)="navigate(command)">
+            <span
+              ><strong>{{ command.label }}</strong
+              ><small>{{ command.description }}</small></span
+            ><span aria-hidden="true">↗</span>
+          </button>
+        } @empty {
+          <div class="empty-results">Nenhum destino encontrado.</div>
+        }
+      </div>
+      <footer>
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>↵</kbd> abrir</span>
+      </footer>
+    </section>
+  </div>
+}

@@ -1,0 +1,106 @@
+<section class="page">
+  <header class="hero">
+    <div>
+      <span>VISÃO OPERACIONAL</span>
+      <h1>Bom trabalho.</h1>
+      <p>Acompanhe o que pede atenção e avance nas tarefas fiscais.</p>
+    </div>
+    <a class="primary-action" routerLink="/invoices/new"><span>+</span> Emitir nota fiscal</a>
+  </header>
+  @if (loading()) {
+    <div class="stats" aria-label="Carregando indicadores">
+      @for (item of [1, 2, 3]; track item) {
+        <article class="skeleton"></article>
+      }
+    </div>
+  } @else {
+    <div class="stats">
+      <article>
+        <div class="stat-heading">
+          <small>PRODUTOS</small><span class="status-dot neutral"></span>
+        </div>
+        <strong>{{ productCount() }}</strong>
+        <p>itens cadastrados</p>
+      </article>
+      <article>
+        <div class="stat-heading">
+          <small>NOTAS ABERTAS</small><span class="status-dot warning"></span>
+        </div>
+        <strong>{{ openInvoices() }}</strong>
+        <p>aguardando conclusão</p>
+      </article>
+      <article>
+        <div class="stat-heading">
+          <small>NOTAS FECHADAS</small><span class="status-dot success"></span>
+        </div>
+        <strong>{{ closedInvoices() }}</strong>
+        <p>processadas com sucesso</p>
+      </article>
+    </div>
+  }
+  @if (error()) {
+    <p class="error" role="alert">
+      Não foi possível carregar os indicadores. Verifique a conexão com os serviços.
+    </p>
+  }
+  <div class="workspace-grid">
+    <section class="panel">
+      <header>
+        <div>
+          <small>ATIVIDADE</small>
+          <h2>Notas recentes</h2>
+        </div>
+        <a routerLink="/invoices">Ver todas →</a>
+      </header>
+      <div class="invoice-list">
+        @for (invoice of recentInvoices(); track invoice.id) {
+          <a [routerLink]="['/invoices', invoice.id]"
+            ><span class="document-icon">NF</span
+            ><span
+              ><strong>Nota {{ invoice.number }}</strong
+              ><small
+                >{{ invoice.items.length }}
+                {{ invoice.items.length === 1 ? 'item' : 'itens' }}</small
+              ></span
+            ><span class="badge" [class.closed]="invoice.status === 'CLOSED'">{{
+              invoice.status === 'OPEN' ? 'Aberta' : 'Fechada'
+            }}</span></a
+          >
+        } @empty {
+          <div class="empty">
+            <strong>Nenhuma nota emitida</strong>
+            <p>A primeira emissão aparecerá aqui.</p>
+          </div>
+        }
+      </div>
+    </section>
+    <aside class="side-stack">
+      <section class="panel attention">
+        <header>
+          <div>
+            <small>ESTOQUE</small>
+            <h2>Pontos de atenção</h2>
+          </div>
+        </header>
+        @for (product of lowStockProducts(); track product.id) {
+          <a class="stock-item" [routerLink]="['/products', product.id]"
+            ><span
+              ><strong>{{ product.description }}</strong
+              ><small>{{ product.code }}</small></span
+            ><b>{{ product.balance }}</b></a
+          >
+        } @empty {
+          <div class="empty compact">
+            <strong>Estoque saudável</strong>
+            <p>Nenhum produto com saldo igual ou menor que 5.</p>
+          </div>
+        }
+      </section>
+      <section class="quick-actions">
+        <small>ACESSO RÁPIDO</small
+        ><a routerLink="/products"><span>01</span><strong>Gerenciar produtos</strong><b>→</b></a
+        ><a routerLink="/operations"><span>02</span><strong>Rastrear operação</strong><b>→</b></a>
+      </section>
+    </aside>
+  </div>
+</section>
