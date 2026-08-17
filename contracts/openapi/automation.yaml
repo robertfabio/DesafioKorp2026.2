@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: NFZIN Automation API
+  version: 0.1.0
+paths:
+  /api/v1/explanations:
+    post:
+      operationId: explainOperation
+      summary: Explica uma operação sanitizada
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [operationId]
+              properties:
+                operationId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Explicação estruturada
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [summary, currentState, nextStep, confidence]
+                properties:
+                  summary: { type: string }
+                  currentState: { type: string }
+                  nextStep: { type: string }
+                  confidence: { type: string, enum: [LOW, MEDIUM, HIGH] }
+        '503':
+          description: Automação indisponível sem afetar a operação fiscal

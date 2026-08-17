@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: NFZIN Billing API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: Lista notas
+      responses:
+        '200':
+          description: Notas cadastradas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+    post:
+      operationId: createInvoice
+      summary: Cria uma nota aberta
+      responses:
+        '201':
+          description: Nota criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+  /invoices/{id}/items:
+    post:
+      operationId: addInvoiceItem
+      summary: Adiciona um produto à nota
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [productId, quantity]
+              properties:
+                productId: { type: string, format: uuid }
+                quantity: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Item adicionado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+components:
+  schemas:
+    Invoice:
+      type: object
+      required: [id, number, status, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          format: int64
+          minimum: 1
+        status:
+          type: string
+          enum: [OPEN, CLOSED]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceItem'
+    InvoiceItem:
+      type: object
+      required: [productId, productCode, description, quantity]
+      properties:
+        productId: { type: string, format: uuid }
+        productCode: { type: string }
+        description: { type: string }
+        quantity: { type: integer, format: int64, minimum: 1 }
