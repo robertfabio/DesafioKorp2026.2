@@ -1,0 +1,26 @@
+:8080 {
+    encode zstd gzip
+    respond /health 204
+    handle /health/inventory {
+        rewrite * /health/ready
+        reverse_proxy inventory-api:8081
+    }
+    handle /health/billing {
+        rewrite * /health/ready
+        reverse_proxy billing-api:8082
+    }
+
+    handle /api/inventory/* {
+        uri replace /api/inventory/ /api/
+        reverse_proxy inventory-api:8081
+    }
+    handle /api/billing/* {
+        uri replace /api/billing/ /api/
+        reverse_proxy billing-api:8082
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}
