@@ -28,8 +28,8 @@ Ordenado por exposição (probabilidade × impacto).
 | # | Risco | Prob. | Impacto | Exposição | Mitigação |
 |---|---|:-:|:-:|:-:|---|
 | R1 | **Vídeo não gravado a tempo.** É entregável obrigatório do PDF; nenhuma linha de código o substitui | Média | **Fatal** | **Crítica** | Bloco de tempo dedicado, antes de qualquer feature nova. Roteiro já existe |
-| R2 | **134 arquivos não commitados** (90 modificados, 44 novos, ~3.850 linhas) vivem só nesta máquina | Alta | **Fatal** | **Crítica** | Commitar e enviar hoje, em blocos coerentes. Sem push, um disco perdido apaga o projeto |
-| R3 | **A CI nunca rodou.** `.github/` está *untracked* — os dois jobs existem apenas localmente | **Certa** | Alto | **Crítica** | Sai junto com R2. A primeira execução real vai encontrar coisas; é melhor encontrá-las agora |
+| R2 | ~~Working tree não commitado~~ — **resolvido em 2026-08-20** | — | — | **Fechado** | 8 commits por responsabilidade enviados para `origin`; `git status` limpo |
+| R3 | ~~A CI nunca rodou~~ — **resolvido em 2026-08-20** | — | — | **Fechado** | Primeira execução real verde nos dois jobs, incluindo `go test -race`, integração PostgreSQL, headers de borda e Playwright |
 | R4 | **Nome do repositório não segue `Korp_Teste_SeuNome`** | **Certa** | Alto | **Crítica** | Renomear para `Korp_Teste_FabioRoberto` e atualizar o remote local |
 | R5 | ~~Prazo real desconhecido~~ — **resolvido em 2026-08-20**: recebimento 17/08, entrega até **24/08** | — | — | **Fechado** | Data fixada no topo deste documento e no item 6.4 de [challenge-compliance.md](challenge-compliance.md) |
 | R6 | **IA implementada às pressas quebra a base sólida** | Média | Alto | Alta | Serviço separado, somente leitura, sem acesso a banco de domínio, atrás de flag. Ver seção 4 |
@@ -51,8 +51,8 @@ Ordenado por exposição (probabilidade × impacto).
 | # | Ação | Critério de conclusão |
 |---|---|---|
 | P0.1 | ~~Localizar o e-mail original e fixar a data limite~~ — **concluído em 2026-08-20** | Prazo **2026-08-24** escrito no topo de [challenge-compliance.md](challenge-compliance.md); item 6.4 marcado OK |
-| P0.2 | **Commitar o working tree** em blocos coerentes, seguindo [commit-plan.md](commit-plan.md), e fazer push | `git status` limpo; histórico legível; nenhum commit genérico |
-| P0.3 | **Verificar a CI** na primeira execução real e corrigir o que quebrar | Ambos os jobs verdes no GitHub Actions |
+| P0.2 | ~~Commitar o working tree e fazer push~~ — **concluído em 2026-08-20** | 8 commits por responsabilidade; `git status` limpo; nenhum commit genérico |
+| P0.3 | ~~Verificar a CI na primeira execução real~~ — **concluído em 2026-08-20** | Ambos os jobs verdes; nenhuma correção foi necessária |
 | P0.4 | **Renomear o repositório** para `Korp_Teste_FabioRoberto`, atualizar `git remote`, confirmar visibilidade pública | Repositório acessível deslogado, no nome exigido |
 | P0.5 | **Ensaio de clone limpo**: clonar em diretório novo, `docker compose up --build --wait`, percorrer o fluxo completo | Fluxo produto → nota → impressão → saldo funciona sem nenhum passo extra |
 | P0.6 | **Gravar o vídeo** — telas, funcionalidades e as 8 respostas do detalhamento técnico | Vídeo publicado em nuvem, link acessível |
