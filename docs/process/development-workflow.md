@@ -6,7 +6,7 @@ Construir primeiro um MVP coerente e executável. O histórico Git será consoli
 
 ## Estado atual
 
-O repositório permanece sem commits durante a construção inicial. Nenhum branch adicional será criado antes do primeiro checkpoint estável.
+O repositório possui um checkpoint executável em `main`. Novas responsabilidades são desenvolvidas em branches `feature/{SPEC-ID}-{slug}` e só devem ser integradas depois dos testes proporcionais ao risco.
 
 ## Ordem de evolução
 
@@ -15,7 +15,7 @@ flowchart LR
     Foundation[Fundação] --> Inventory[Inventory]
     Inventory --> Billing[Billing]
     Billing --> Docker[Stack Docker]
-    Docker --> Integration[Integração assíncrona]
+    Docker --> Integration[Fechamento idempotente]
     Integration --> Web[Angular MVP]
     Web --> Tests[Testes completos]
     Tests --> History[Consolidação do histórico]
@@ -26,7 +26,7 @@ flowchart LR
 2. Inventory completo;
 3. Billing completo;
 4. Dockerfiles, Compose e migrations;
-5. RabbitMQ, outbox, inbox e Saga;
+5. fechamento HTTP idempotente e recuperação por retentativa;
 6. Angular organizado por features;
 7. testes unitários, integração, concorrência e E2E;
 8. observabilidade e documentação de apresentação;
@@ -41,7 +41,6 @@ Docker Compose é a referência para:
 - migrations;
 - execução dos serviços;
 - PostgreSQL;
-- RabbitMQ;
 - testes de integração;
 - testes E2E.
 
@@ -66,7 +65,7 @@ Regras de domínio seguem TDD. Limites e linguagem seguem DDD leve. Mudanças ar
 - Inventory e Billing compilam;
 - migrations sobem em bancos vazios;
 - produto e nota podem ser cadastrados;
-- fechamento consome estoque e fecha a nota;
+- fechamento HTTP consome estoque e fecha a nota;
 - repetição não duplica o efeito;
 - falha do Inventory pode ser recuperada;
 - Angular executa o fluxo principal;

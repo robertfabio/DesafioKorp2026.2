@@ -21,28 +21,46 @@ C4Container
     Container(inventory, "Inventory", "Go", "Produtos e estoque")
     ContainerDb(billingDb, "Billing DB", "PostgreSQL", "Dados de faturamento")
     ContainerDb(inventoryDb, "Inventory DB", "PostgreSQL", "Dados de estoque")
-    ContainerQueue(broker, "Broker", "RabbitMQ", "Coordenação assíncrona")
 
     Rel(operator, web, "Usa")
-    Rel(web, billing, "HTTP / SSE")
+    Rel(web, billing, "HTTP")
     Rel(web, inventory, "HTTP")
+    Rel(billing, inventory, "Consome estoque", "HTTP idempotente")
     Rel(billing, billingDb, "SQL")
     Rel(inventory, inventoryDb, "SQL")
-    Rel(billing, broker, "Publica e consome")
-    Rel(inventory, broker, "Publica e consome")
 ```
 
 ## Regra de dependência
 
 ```mermaid
 flowchart BT
-    Adapters[Adapters: HTTP, PostgreSQL, RabbitMQ] --> Application[Application: use cases]
+    Adapters[Adapters: HTTP e PostgreSQL] --> Application[Application: use cases]
     Application --> Domain[Domain: entities and invariants]
     Adapters -. implementam .-> Ports[Ports]
     Application --> Ports
 ```
 
 O domínio não conhece detalhes de transporte, persistência, mensageria ou observabilidade.
+
+## Observabilidade HTTP
+
+```mermaid
+sequenceDiagram
+    participant Client as Cliente
+    participant Billing
+    participant Inventory
+    Client->>Billing: HTTP + X-Request-ID opcional
+    Billing->>Billing: valida ou gera o request ID
+    Billing->>Inventory: HTTP + mesmo X-Request-ID
+    Inventory-->>Billing: resposta + X-Request-ID
+    Billing-->>Client: resposta + X-Request-ID
+    Billing->>Billing: log JSON e métricas por route pattern
+    Inventory->>Inventory: log JSON e métricas por route pattern
+```
+
+Billing e Inventory expõem `GET /metrics` em suas portas operacionais. O middleware registra o identificador da requisição, método, padrão estático da rota, status e duração. As métricas no formato de exposição do Prometheus agregam contagem e soma da duração apenas por método normalizado, padrão de rota e status; IDs e caminhos dinâmicos nunca viram labels.
+
+Os endpoints operacionais `/health/*` e `/metrics` ficam fora do contrato funcional `/api/v1`. Nenhum componente de observabilidade é importado pelo domínio.
 
 ## Fronteira entre frontend e backend
 
@@ -65,21 +83,27 @@ sequenceDiagram
     actor Operator as Operador
     participant Web as Angular
     participant Billing
-    participant Broker as RabbitMQ
     participant Inventory
 
     Operator->>Web: Fechar e imprimir
     Web->>Billing: POST /invoices/{id}/close
-    Billing-->>Web: 202 + operationId
-    Billing->>Broker: invoice.close-requested.v1
-    Broker->>Inventory: consume
+    Billing->>Billing: bloqueia itens e marca PROCESSING
+    Billing->>Inventory: POST /stock-consumptions + Idempotency-Key
     Inventory->>Inventory: baixa atômica
-    Inventory->>Broker: stock-consumed.v1
-    Broker->>Billing: consume
-    Billing->>Billing: fecha nota
-    Billing-->>Web: SSE invoice.closed
-    Web-->>Operator: documento pronto
+    alt consumo confirmado
+        Inventory-->>Billing: 204
+        Billing->>Billing: marca CLOSED / COMPLETED
+        Billing-->>Web: 200 + nota fechada
+        Web-->>Operator: libera documento
+    else Inventory indisponível ou rejeição
+        Inventory-->>Billing: problem+json
+        Billing->>Billing: mantém OPEN e marca FAILED
+        Billing-->>Web: Problem Details com indicação explícita de retentativa
+        Web-->>Operator: informa falha e oferece retentativa
+    end
 ```
+
+Se a baixa for confirmada e a resposta se perder antes de o Billing concluir, a retentativa reutiliza a mesma chave. O Inventory devolve o sucesso anterior sem criar outro movimento, e o Billing finaliza a nota. Consulte [ADR-005](../adr/ADR-005-mvp-closing-orchestration.md).
 
 ## Documentos relacionados
 

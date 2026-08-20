@@ -10,7 +10,8 @@ A interface combina linguagem corporativa, industrial e operacional. O objetivo 
 |---|---|---|
 | Korp Navy 900 | `#203B49` | navegação e superfícies estruturais |
 | Korp Navy 800 | `#2B4859` | títulos, ícones e controles secundários |
-| Korp Pink 500 | `#FC064B` | CTA, foco e etapa ativa |
+| Korp Pink 500 | `#FC064B` | marca, foco e acento decorativo |
+| Korp Pink 600 | `#D00442` | CTA e texto pequeno sobre fundo claro |
 | Korp Blue 400 | `#8CB2CA` | apoio visual e estados neutros |
 | Success 600 | `#197A5B` | conclusão confirmada |
 | Danger 600 | `#C92A45` | falhas e validação |

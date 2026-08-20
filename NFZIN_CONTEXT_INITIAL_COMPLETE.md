@@ -1,5 +1,7 @@
 # NFZIN — Contexto Inicial, Blueprint de Produto, Design System e Arquitetura Corporativa
 
+> **Status:** blueprint histórico e backlog de evolução. Para o estado executável do MVP, consulte `README.md`, `docs/architecture/README.md`, as specs aprovadas e os ADRs aceitos. Itens como RabbitMQ, observabilidade completa, IA e MCP não são apresentados como implementados.
+
 > **Objetivo:** este arquivo é a **fonte de contexto inicial e de decisões do projeto**. Ele deve orientar pessoas, IA coding agents, PRs, specs, testes e decisões arquiteturais durante toda a implementação. O objetivo é transformar o desafio de emissão de notas fiscais em um projeto com qualidade de software corporativo: UI Korp-native, responsiva e animada; Angular moderno; microsserviços em Go com Clean Architecture; PostgreSQL; RabbitMQ; SDD (Spec-Driven Development); GitFlow; contratos OpenAPI/AsyncAPI; idempotência; concorrência; observabilidade; testes; resiliência; performance e pipeline de entrega.
 >
 > **Regra de ouro:** não adicionar tecnologia por aparência. Cada tecnologia deve existir para proteger uma propriedade concreta do sistema: consistência, resiliência, rastreabilidade, UX, segurança ou performance mensurável.
