@@ -4,6 +4,12 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unicode/utf8"
+)
+
+const (
+	maxProductCodeLength        = 64
+	maxProductDescriptionLength = 255
 )
 
 var (
@@ -11,6 +17,7 @@ var (
 	ErrInvalidProductDescription = errors.New("invalid product description")
 	ErrInvalidProductBalance     = errors.New("invalid product balance")
 	ErrInsufficientStock         = errors.New("insufficient stock")
+	ErrUnknownStockMovementType  = errors.New("unknown stock movement type")
 )
 
 type Product struct {
@@ -22,7 +29,17 @@ type Product struct {
 
 type StockMovementType string
 
-const StockMovementTypeInitial StockMovementType = "INITIAL"
+const (
+	StockMovementTypeInitial    StockMovementType = "INITIAL"
+	StockMovementTypeOutInvoice StockMovementType = "OUT_INVOICE"
+)
+
+type StockMovementDirection string
+
+const (
+	StockMovementDirectionIn  StockMovementDirection = "IN"
+	StockMovementDirectionOut StockMovementDirection = "OUT"
+)
 
 type StockMovement struct {
 	id           string
@@ -37,10 +54,10 @@ func NewProduct(id, code, description string, initialBalance int64) (Product, er
 	code = strings.ToUpper(strings.TrimSpace(code))
 	description = strings.TrimSpace(description)
 
-	if code == "" {
+	if code == "" || utf8.RuneCountInString(code) > maxProductCodeLength {
 		return Product{}, ErrInvalidProductCode
 	}
-	if description == "" {
+	if description == "" || utf8.RuneCountInString(description) > maxProductDescriptionLength {
 		return Product{}, ErrInvalidProductDescription
 	}
 	if initialBalance < 0 {
@@ -72,6 +89,17 @@ func (m StockMovement) Type() StockMovementType { return m.typeName }
 func (m StockMovement) Quantity() int64         { return m.quantity }
 func (m StockMovement) BalanceAfter() int64     { return m.balanceAfter }
 func (m StockMovement) OccurredAt() time.Time   { return m.occurredAt }
+
+func (movementType StockMovementType) Direction() (StockMovementDirection, error) {
+	switch movementType {
+	case StockMovementTypeInitial:
+		return StockMovementDirectionIn, nil
+	case StockMovementTypeOutInvoice:
+		return StockMovementDirectionOut, nil
+	default:
+		return "", ErrUnknownStockMovementType
+	}
+}
 
 func (p *Product) Consume(quantity int64) error {
 	if quantity <= 0 {

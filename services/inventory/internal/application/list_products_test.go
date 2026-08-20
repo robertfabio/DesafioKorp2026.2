@@ -74,3 +74,18 @@ func TestListProductsRejectsInvalidPagination(t *testing.T) {
 		t.Fatalf("List() calls = %d, want 0", repository.calls)
 	}
 }
+
+func TestListProductsRejectsOverflowingOffsetBeforeRepository(t *testing.T) {
+	repository := &productReaderStub{}
+	useCase := NewListProducts(repository)
+	maxInt := int(^uint(0) >> 1)
+
+	_, err := useCase.Execute(context.Background(), maxInt, 100)
+
+	if !errors.Is(err, ErrInvalidPagination) {
+		t.Fatalf("Execute() error = %v, want %v", err, ErrInvalidPagination)
+	}
+	if repository.calls != 0 {
+		t.Fatalf("List() calls = %d, want 0", repository.calls)
+	}
+}

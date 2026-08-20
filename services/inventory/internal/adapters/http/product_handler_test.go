@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -44,6 +45,7 @@ func TestProductHandlerCreatesProduct(t *testing.T) {
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", bytes.NewBufferString(`{
 		"code":"prod-001","description":"Product","initialBalance":10
 	}`))
+	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 
 	handler.Create(response, request)
@@ -65,6 +67,7 @@ func TestProductHandlerRejectsUnknownField(t *testing.T) {
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", bytes.NewBufferString(`{
 		"code":"PROD-001","description":"Product","initialBalance":10,"unknown":true
 	}`))
+	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 
 	handler.Create(response, request)
@@ -77,11 +80,59 @@ func TestProductHandlerRejectsUnknownField(t *testing.T) {
 	}
 }
 
+func TestProductHandlerRejectsTrailingJSONDocument(t *testing.T) {
+	handler := newProductHandler(repositoryStub{})
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", bytes.NewBufferString(`{
+		"code":"PROD-001","description":"Product","initialBalance":10
+	} {}`))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+
+	handler.Create(response, request)
+
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+	if response.Header().Get("Content-Type") != "application/problem+json" {
+		t.Fatalf("Content-Type = %q", response.Header().Get("Content-Type"))
+	}
+}
+
+func TestProductHandlerRejectsUnsupportedMediaType(t *testing.T) {
+	handler := newProductHandler(repositoryStub{})
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", bytes.NewBufferString(`{
+		"code":"PROD-001","description":"Product","initialBalance":10
+	}`))
+	request.Header.Set("Content-Type", "text/plain")
+	response := httptest.NewRecorder()
+
+	handler.Create(response, request)
+
+	if response.Code != http.StatusUnsupportedMediaType {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusUnsupportedMediaType)
+	}
+}
+
+func TestProductHandlerRejectsOversizedBody(t *testing.T) {
+	handler := newProductHandler(repositoryStub{})
+	body := `{"code":"PROD-001","description":"` + strings.Repeat("a", (1<<20)+1) + `","initialBalance":10}`
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", strings.NewReader(body))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+
+	handler.Create(response, request)
+
+	if response.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusRequestEntityTooLarge)
+	}
+}
+
 func TestProductHandlerMapsCodeConflict(t *testing.T) {
 	handler := newProductHandler(repositoryStub{err: application.ErrProductCodeConflict})
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", bytes.NewBufferString(`{
 		"code":"PROD-001","description":"Product","initialBalance":10
 	}`))
+	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 
 	handler.Create(response, request)

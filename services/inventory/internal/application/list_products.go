@@ -53,11 +53,12 @@ func NewListProducts(repository ProductReader) ListProducts {
 }
 
 func (useCase ListProducts) Execute(ctx context.Context, page, pageSize int) (ProductPage, error) {
-	if page < 1 || pageSize < 1 || pageSize > 100 {
-		return ProductPage{}, ErrInvalidPagination
+	offset, err := paginationOffset(page, pageSize)
+	if err != nil {
+		return ProductPage{}, err
 	}
 
-	items, total, err := useCase.repository.List(ctx, pageSize, (page-1)*pageSize)
+	items, total, err := useCase.repository.List(ctx, pageSize, offset)
 	if err != nil {
 		return ProductPage{}, err
 	}
@@ -66,4 +67,15 @@ func (useCase ListProducts) Execute(ctx context.Context, page, pageSize int) (Pr
 	}
 
 	return ProductPage{Items: items, Page: page, PageSize: pageSize, Total: total}, nil
+}
+
+func paginationOffset(page, pageSize int) (int, error) {
+	if page < 1 || pageSize < 1 || pageSize > 100 {
+		return 0, ErrInvalidPagination
+	}
+	maxInt := int(^uint(0) >> 1)
+	if page-1 > maxInt/pageSize {
+		return 0, ErrInvalidPagination
+	}
+	return (page - 1) * pageSize, nil
 }

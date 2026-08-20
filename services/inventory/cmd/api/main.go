@@ -18,7 +18,7 @@ import (
 )
 
 func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("service", "inventory")
 	if err := run(logger); err != nil {
 		logger.Error("inventory stopped", "error", err)
 		os.Exit(1)
@@ -51,6 +51,11 @@ func run(logger *slog.Logger) error {
 	createProduct := application.NewCreateProduct(repository, platform.UUIDGenerator{}, platform.SystemClock{})
 	productHandler := httpadapter.NewProductHandler(createProduct)
 	productQueryHandler := httpadapter.NewProductQueryHandler(application.NewListProducts(repository), application.NewGetProduct(repository))
+	stockMovementQueryHandler := httpadapter.NewStockMovementQueryHandler(
+		application.NewListStockMovements(postgres.NewStockMovementRepository(pool)),
+	)
+	stockConsumptionHandler := httpadapter.NewStockConsumptionHandler(application.NewConsumeStock(postgres.NewStockRepository(pool)))
+	observability := httpadapter.NewObservability(logger, platform.UUIDGenerator{})
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health/live", func(response http.ResponseWriter, _ *http.Request) {
@@ -66,10 +71,13 @@ func run(logger *slog.Logger) error {
 	mux.HandleFunc("POST /api/v1/products", productHandler.Create)
 	mux.HandleFunc("GET /api/v1/products", productQueryHandler.List)
 	mux.HandleFunc("GET /api/v1/products/{id}", productQueryHandler.Get)
+	mux.HandleFunc("GET /api/v1/products/{id}/movements", stockMovementQueryHandler.List)
+	mux.HandleFunc("POST /api/v1/stock-consumptions", stockConsumptionHandler.Create)
+	mux.HandleFunc("GET /metrics", observability.Metrics)
 
 	server := &http.Server{
 		Addr:              address,
-		Handler:           mux,
+		Handler:           observability.Middleware(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

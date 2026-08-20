@@ -39,10 +39,8 @@ func NewProductHandler(create application.CreateProduct) ProductHandler {
 
 func (handler ProductHandler) Create(response http.ResponseWriter, request *http.Request) {
 	var input createProductRequest
-	decoder := json.NewDecoder(http.MaxBytesReader(response, request.Body, 1<<20))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&input); err != nil {
-		writeProblem(response, http.StatusBadRequest, "INVALID_REQUEST", "Requisição inválida", err.Error())
+	if err := decodeJSONRequest(response, request, &input); err != nil {
+		writeJSONRequestError(response, err)
 		return
 	}
 

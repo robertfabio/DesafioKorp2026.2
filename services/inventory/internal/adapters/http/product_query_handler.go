@@ -24,7 +24,12 @@ func NewProductQueryHandler(list application.ListProducts, get application.GetPr
 }
 
 func (handler ProductQueryHandler) Get(response http.ResponseWriter, request *http.Request) {
-	result, err := handler.get.Execute(request.Context(), request.PathValue("id"))
+	productID := request.PathValue("id")
+	if !validUUID(productID) {
+		writeProblem(response, http.StatusBadRequest, "INVALID_IDENTIFIER", "Identificador inválido", "")
+		return
+	}
+	result, err := handler.get.Execute(request.Context(), productID)
 	if err != nil {
 		if err == application.ErrProductNotFound {
 			writeProblem(response, http.StatusNotFound, "PRODUCT_NOT_FOUND", "Produto não encontrado", "")

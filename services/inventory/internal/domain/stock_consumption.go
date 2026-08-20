@@ -2,8 +2,15 @@ package domain
 
 import (
 	"errors"
+	"math"
 	"sort"
 	"strings"
+	"unicode/utf8"
+)
+
+const (
+	maxIdempotencyKeyLength  = 255
+	maxStockConsumptionItems = 100
 )
 
 var (
@@ -12,6 +19,7 @@ var (
 	ErrInvalidInvoiceID      = errors.New("invalid invoice id")
 	ErrInvalidProductID      = errors.New("invalid product id")
 	ErrInvalidQuantity       = errors.New("invalid quantity")
+	ErrTooManyStockItems     = errors.New("too many stock consumption items")
 )
 
 type StockItem struct {
@@ -28,7 +36,7 @@ type StockConsumption struct {
 func NewStockConsumption(idempotencyKey, invoiceID string, items []StockItem) (StockConsumption, error) {
 	idempotencyKey = strings.TrimSpace(idempotencyKey)
 	invoiceID = strings.TrimSpace(invoiceID)
-	if idempotencyKey == "" {
+	if idempotencyKey == "" || utf8.RuneCountInString(idempotencyKey) > maxIdempotencyKeyLength {
 		return StockConsumption{}, ErrInvalidIdempotencyKey
 	}
 	if invoiceID == "" {
@@ -36,6 +44,9 @@ func NewStockConsumption(idempotencyKey, invoiceID string, items []StockItem) (S
 	}
 	if len(items) == 0 {
 		return StockConsumption{}, ErrEmptyStockConsumption
+	}
+	if len(items) > maxStockConsumptionItems {
+		return StockConsumption{}, ErrTooManyStockItems
 	}
 
 	quantities := make(map[string]int64, len(items))
@@ -46,7 +57,11 @@ func NewStockConsumption(idempotencyKey, invoiceID string, items []StockItem) (S
 		if item.quantity <= 0 {
 			return StockConsumption{}, ErrInvalidQuantity
 		}
-		quantities[item.productID] += item.quantity
+		quantity := quantities[item.productID]
+		if quantity > math.MaxInt64-item.quantity {
+			return StockConsumption{}, ErrInvalidQuantity
+		}
+		quantities[item.productID] = quantity + item.quantity
 	}
 
 	consolidated := make([]StockItem, 0, len(quantities))

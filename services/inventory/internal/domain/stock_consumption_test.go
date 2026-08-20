@@ -2,6 +2,8 @@ package domain
 
 import (
 	"errors"
+	"math"
+	"strings"
 	"testing"
 )
 
@@ -37,9 +39,12 @@ func TestStockConsumptionRejectsInvalidItems(t *testing.T) {
 	}{
 		{name: "empty items", key: "key", invoice: "invoice", wantErr: ErrEmptyStockConsumption},
 		{name: "empty key", invoice: "invoice", items: []StockItem{NewStockItem("product", 1)}, wantErr: ErrInvalidIdempotencyKey},
+		{name: "key above maximum length", key: strings.Repeat("k", 256), invoice: "invoice", items: []StockItem{NewStockItem("product", 1)}, wantErr: ErrInvalidIdempotencyKey},
 		{name: "empty invoice", key: "key", items: []StockItem{NewStockItem("product", 1)}, wantErr: ErrInvalidInvoiceID},
 		{name: "empty product", key: "key", invoice: "invoice", items: []StockItem{NewStockItem("", 1)}, wantErr: ErrInvalidProductID},
 		{name: "zero quantity", key: "key", invoice: "invoice", items: []StockItem{NewStockItem("product", 0)}, wantErr: ErrInvalidQuantity},
+		{name: "quantity sum overflows", key: "key", invoice: "invoice", items: []StockItem{NewStockItem("product", math.MaxInt64), NewStockItem("product", 1)}, wantErr: ErrInvalidQuantity},
+		{name: "too many items", key: "key", invoice: "invoice", items: repeatedStockItems(101), wantErr: ErrTooManyStockItems},
 	}
 
 	for _, tt := range tests {
@@ -50,4 +55,22 @@ func TestStockConsumptionRejectsInvalidItems(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestStockConsumptionAcceptsDocumentedLimits(t *testing.T) {
+	consumption, err := NewStockConsumption(strings.Repeat("k", 255), "invoice", repeatedStockItems(100))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if items := consumption.Items(); len(items) != 1 || items[0].Quantity() != 100 {
+		t.Fatalf("Items() = %+v, want one consolidated item with quantity 100", items)
+	}
+}
+
+func repeatedStockItems(count int) []StockItem {
+	items := make([]StockItem, count)
+	for index := range items {
+		items[index] = NewStockItem("product", 1)
+	}
+	return items
 }
