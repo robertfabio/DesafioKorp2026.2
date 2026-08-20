@@ -25,7 +25,11 @@ services:
       POSTGRES_USER: inventory
       POSTGRES_PASSWORD: inventory
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      test:
+        [
+          "CMD-SHELL",
+          "test \"$$(head -n 1 $$PGDATA/postmaster.pid)\" = \"1\" && pg_isready -U inventory -d inventory",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -41,7 +45,11 @@ services:
       POSTGRES_USER: billing
       POSTGRES_PASSWORD: billing
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U billing -d billing"]
+      test:
+        [
+          "CMD-SHELL",
+          "test \"$$(head -n 1 $$PGDATA/postmaster.pid)\" = \"1\" && pg_isready -U billing -d billing",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10

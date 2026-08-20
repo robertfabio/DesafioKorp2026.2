@@ -1,26 +1,36 @@
 :8080 {
-    encode zstd gzip
-    respond /health 204
-    handle /health/inventory {
-        rewrite * /health/ready
-        reverse_proxy inventory-api:8081
-    }
-    handle /health/billing {
-        rewrite * /health/ready
-        reverse_proxy billing-api:8082
-    }
+	encode zstd gzip
+	header {
+		-Server
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self' data:; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self'; script-src-attr 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline'"
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+	handle /health {
+		respond 204
+	}
+	handle /health/inventory {
+		rewrite * /health/ready
+		reverse_proxy inventory-api:8081
+	}
+	handle /health/billing {
+		rewrite * /health/ready
+		reverse_proxy billing-api:8082
+	}
 
-    handle /api/inventory/* {
-        uri replace /api/inventory/ /api/
-        reverse_proxy inventory-api:8081
-    }
-    handle /api/billing/* {
-        uri replace /api/billing/ /api/
-        reverse_proxy billing-api:8082
-    }
-    handle {
-        root * /srv
-        try_files {path} /index.html
-        file_server
-    }
+	handle /api/inventory/* {
+		uri replace /api/inventory/ /api/
+		reverse_proxy inventory-api:8081
+	}
+	handle /api/billing/* {
+		uri replace /api/billing/ /api/
+		reverse_proxy billing-api:8082
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
 }
