@@ -42,4 +42,7 @@ func TestCreateInvoiceUsesGeneratedIdentity(t *testing.T) {
 	if created.Status() != domain.InvoiceStatusOpen || created.Number() != 1 {
 		t.Fatalf("created invoice = status %s, number %d", created.Status(), created.Number())
 	}
+	if created.ProcessingStatus() != domain.InvoiceProcessingStatusIdle {
+		t.Fatalf("ProcessingStatus() = %s, want %s", created.ProcessingStatus(), domain.InvoiceProcessingStatusIdle)
+	}
 }

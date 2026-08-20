@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: NFZIN Billing API
-  version: 0.1.0
+  version: 0.3.0
 servers:
   - url: /api/v1
 paths:
@@ -9,25 +9,58 @@ paths:
     get:
       operationId: listInvoices
       summary: Lista notas
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
       responses:
-        '200':
-          description: Notas cadastradas
+        "200":
+          description: Página de notas cadastradas, das mais recentes para as mais antigas
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Invoice'
+                $ref: "#/components/schemas/InvoicePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     post:
       operationId: createInvoice
       summary: Cria uma nota aberta
       responses:
-        '201':
+        "201":
           description: Nota criada
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Invoice'
+                $ref: "#/components/schemas/Invoice"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      summary: Consulta uma nota
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Nota encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /invoices/{id}/items:
     post:
       operationId: addInvoiceItem
@@ -49,17 +82,90 @@ paths:
                 productId: { type: string, format: uuid }
                 quantity: { type: integer, format: int64, minimum: 1 }
       responses:
-        '200':
+        "200":
           description: Item adicionado
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Invoice'
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Nota fechada, em processamento ou produto duplicado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: Inventory indisponível durante a consulta do produto
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /invoices/{id}/close:
+    post:
+      operationId: closeInvoice
+      summary: Consome o estoque e fecha a nota
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Nota fechada ou fechamento já concluído
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          description: Nota não encontrada
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Nota sem itens, estado conflitante ou baixa de estoque rejeitada
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Inventory temporariamente indisponível
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 components:
   schemas:
+    InvoicePage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Invoice"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          format: int64
+          minimum: 0
     Invoice:
       type: object
-      required: [id, number, status, items]
+      required: [id, number, status, processingStatus, items]
       properties:
         id:
           type: string
@@ -71,10 +177,13 @@ components:
         status:
           type: string
           enum: [OPEN, CLOSED]
+        processingStatus:
+          type: string
+          enum: [IDLE, PROCESSING, FAILED, COMPLETED]
         items:
           type: array
           items:
-            $ref: '#/components/schemas/InvoiceItem'
+            $ref: "#/components/schemas/InvoiceItem"
     InvoiceItem:
       type: object
       required: [productId, productCode, description, quantity]
@@ -83,3 +192,48 @@ components:
         productCode: { type: string }
         description: { type: string }
         quantity: { type: integer, format: int64, minimum: 1 }
+    Problem:
+      type: object
+      required: [type, title, status, retryable]
+      properties:
+        type:
+          type: string
+          enum:
+            - INVOICE_NOT_FOUND
+            - PRODUCT_NOT_FOUND
+            - INVOICE_HAS_NO_ITEMS
+            - INVOICE_STATE_CONFLICT
+            - INVALID_IDENTIFIER
+            - INVALID_PAGINATION
+            - INVALID_REQUEST
+            - INVALID_INVOICE_ITEM
+            - INVOICE_ITEM_CONFLICT
+            - INSUFFICIENT_STOCK
+            - STOCK_CONSUMPTION_IN_PROCESS
+            - STOCK_CONSUMPTION_CONFLICT
+            - INVENTORY_UNAVAILABLE
+            - INTERNAL_ERROR
+        title: { type: string }
+        status: { type: integer }
+        retryable:
+          type: boolean
+          description: Indica se a mesma operação pode ser tentada novamente com segurança.
+  responses:
+    BadRequest:
+      description: Requisição inválida
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalServerError:
+      description: Falha interna inesperada
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

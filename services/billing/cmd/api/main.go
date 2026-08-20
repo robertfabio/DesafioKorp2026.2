@@ -19,7 +19,7 @@ import (
 )
 
 func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("service", "billing")
 	if err := run(logger); err != nil {
 		logger.Error("billing stopped", "error", err)
 		os.Exit(1)
@@ -59,8 +59,13 @@ func run(logger *slog.Logger) error {
 	handler := httpadapter.NewInvoiceHandler(
 		application.NewCreateInvoice(repository, platform.UUIDGenerator{}),
 		application.NewAddInvoiceItem(repository, inventoryClient),
+		application.NewCloseInvoice(repository, inventoryClient),
 	)
-	queryHandler := httpadapter.NewInvoiceQueryHandler(application.NewListInvoices(repository))
+	queryHandler := httpadapter.NewInvoiceQueryHandler(
+		application.NewListInvoices(repository),
+		application.NewGetInvoice(repository),
+	)
+	observability := httpadapter.NewObservability(logger, platform.UUIDGenerator{})
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health/live", func(response http.ResponseWriter, _ *http.Request) { response.WriteHeader(http.StatusNoContent) })
 	mux.HandleFunc("GET /health/ready", func(response http.ResponseWriter, request *http.Request) {
@@ -72,9 +77,12 @@ func run(logger *slog.Logger) error {
 	})
 	mux.HandleFunc("POST /api/v1/invoices", handler.Create)
 	mux.HandleFunc("GET /api/v1/invoices", queryHandler.List)
+	mux.HandleFunc("GET /api/v1/invoices/{id}", queryHandler.Get)
 	mux.HandleFunc("POST /api/v1/invoices/{id}/items", handler.AddItem)
+	mux.HandleFunc("POST /api/v1/invoices/{id}/close", handler.Close)
+	mux.HandleFunc("GET /metrics", observability.Metrics)
 
-	server := &http.Server{Addr: address, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
+	server := &http.Server{Addr: address, Handler: observability.Middleware(mux), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	errorsChannel := make(chan error, 1)
 	go func() {
 		logger.Info("billing started", "address", address)

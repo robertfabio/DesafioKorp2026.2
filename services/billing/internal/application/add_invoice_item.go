@@ -7,7 +7,11 @@ import (
 	"github.com/fabioroberto/nfzin/services/billing/internal/domain"
 )
 
-var ErrInvoiceNotFound = errors.New("invoice not found")
+var (
+	ErrInvoiceNotFound           = errors.New("invoice not found")
+	ErrProductNotFound           = errors.New("product not found")
+	ErrProductCatalogUnavailable = errors.New("product catalog unavailable")
+)
 
 type ProductSnapshot struct {
 	ID          string
