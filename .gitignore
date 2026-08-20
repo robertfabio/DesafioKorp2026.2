@@ -15,3 +15,6 @@ test-results/
 *.test
 *.exe
 tmp/
+
+# Pesquisa competitiva interna: nao faz parte da entrega publica
+docs/competitive/
