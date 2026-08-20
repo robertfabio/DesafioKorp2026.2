@@ -29,7 +29,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         padding: 48px 40px;
       }
       .page > span {
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 0.68rem;
         font-weight: 800;
         letter-spacing: 0.14em;
@@ -64,7 +64,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         border: 0;
         color: #fff;
         font-weight: 700;
-        background: var(--korp-pink-500);
+        background: var(--korp-pink-600);
       }
       button:disabled,
       select:disabled {

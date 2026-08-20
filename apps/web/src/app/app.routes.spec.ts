@@ -17,11 +17,10 @@ describe('application routes', () => {
         'print/invoices/:id',
         'admin',
         'admin/health',
-        'admin/audit',
-        'admin/ai-explainer',
         'admin/settings',
         '**',
       ]),
     );
+    expect(paths).not.toContain('admin/ai-explainer');
   });
 });

@@ -65,21 +65,10 @@ export const routes: Routes = [
       import('./features/system-health/system-health-page').then((m) => m.SystemHealthPage),
   },
   {
-    path: 'admin/audit',
-    loadComponent: () => import('./features/audit/audit-page').then((m) => m.AuditPage),
-  },
-  {
-    path: 'admin/ai-explainer',
-    loadComponent: () =>
-      import('./features/ai-explainer/ai-explainer-page').then((m) => m.AiExplainerPage),
-  },
-  {
     path: 'admin/settings',
     loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage),
   },
   { path: 'system-health', redirectTo: 'admin/health' },
-  { path: 'audit', redirectTo: 'admin/audit' },
-  { path: 'ai-explainer', redirectTo: 'admin/ai-explainer' },
   { path: 'settings', redirectTo: 'admin/settings' },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {

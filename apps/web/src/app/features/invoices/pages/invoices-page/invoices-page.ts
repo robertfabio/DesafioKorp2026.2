@@ -1,84 +1,66 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
-import { ProductApi } from '../../../products/data-access/product-api';
-import { Product } from '../../../products/domain/product';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { InvoiceApi } from '../../data-access/invoice-api';
 import { Invoice } from '../../domain/invoice';
 
 @Component({
   selector: 'app-invoices-page',
-  imports: [ReactiveFormsModule],
+  imports: [RouterLink],
   templateUrl: './invoices-page.html',
   styleUrl: './invoices-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvoicesPage implements OnInit {
-  private readonly formBuilder = inject(FormBuilder);
   private readonly invoiceApi = inject(InvoiceApi);
-  private readonly productApi = inject(ProductApi);
-  protected readonly creating = signal(false);
+  protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly invoices = signal<readonly Invoice[]>([]);
-  protected readonly products = signal<readonly Product[]>([]);
-  protected readonly selectedInvoiceId = signal<string | null>(null);
-  protected readonly addingItem = signal(false);
-  protected readonly itemForm = this.formBuilder.nonNullable.group({
-    productId: ['', Validators.required],
-    quantity: [1, [Validators.required, Validators.min(1)]],
-  });
+  protected readonly page = signal(1);
+  protected readonly pageSize = 20;
+  protected readonly total = signal(0);
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.total() / this.pageSize)),
+  );
 
   ngOnInit(): void {
-    this.productApi.list(1, 100).subscribe({
-      next: (page) => this.products.set(page.items),
-      error: () => this.error.set('Não foi possível carregar os produtos.'),
-    });
-    this.invoiceApi.list().subscribe({
-      next: (invoices) => this.invoices.set(invoices),
-      error: () => this.error.set('Não foi possível carregar as notas.'),
-    });
+    this.loadInvoices();
   }
 
-  protected createInvoice(): void {
-    if (this.creating()) return;
-    this.creating.set(true);
+  protected loadInvoices(page = this.page()): void {
+    this.loading.set(true);
     this.error.set(null);
-    this.invoiceApi
-      .create()
-      .pipe(finalize(() => this.creating.set(false)))
-      .subscribe({
-        next: (invoice) => {
-          this.invoices.update((current) => [invoice, ...current]);
-          this.selectedInvoiceId.set(invoice.id);
-        },
-        error: () => this.error.set('Não foi possível criar a nota.'),
-      });
+    this.invoiceApi.list(page, this.pageSize).subscribe({
+      next: (result) => {
+        this.invoices.set(result.items);
+        this.page.set(result.page);
+        this.total.set(result.total);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(
+          'Não foi possível carregar as notas. Verifique o sistema e tente novamente.',
+        );
+        this.loading.set(false);
+      },
+    });
   }
 
-  protected selectInvoice(invoiceId: string): void {
-    this.selectedInvoiceId.set(invoiceId);
-  }
-
-  protected addItem(): void {
-    const invoiceId = this.selectedInvoiceId();
-    if (!invoiceId || this.itemForm.invalid || this.addingItem()) {
-      this.itemForm.markAllAsTouched();
-      return;
+  protected previousPage(): void {
+    if (this.page() > 1 && !this.loading()) {
+      this.loadInvoices(this.page() - 1);
     }
-    const value = this.itemForm.getRawValue();
-    this.addingItem.set(true);
-    this.error.set(null);
-    this.invoiceApi
-      .addItem(invoiceId, value.productId, value.quantity)
-      .pipe(finalize(() => this.addingItem.set(false)))
-      .subscribe({
-        next: (updated) => {
-          this.invoices.update((invoices) =>
-            invoices.map((invoice) => (invoice.id === updated.id ? updated : invoice)),
-          );
-          this.itemForm.reset({ productId: '', quantity: 1 });
-        },
-        error: () => this.error.set('Não foi possível adicionar o produto à nota.'),
-      });
+  }
+
+  protected nextPage(): void {
+    if (this.page() < this.totalPages() && !this.loading()) {
+      this.loadInvoices(this.page() + 1);
+    }
   }
 }

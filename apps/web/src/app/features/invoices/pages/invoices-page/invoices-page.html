@@ -3,68 +3,85 @@
     <div>
       <span>FATURAMENTO</span>
       <h1>Notas fiscais</h1>
-      <p>Crie notas e acompanhe o processo de fechamento.</p>
+      <p>Consulte rascunhos, acompanhe fechamentos e abra documentos concluídos.</p>
     </div>
-    <button type="button" (click)="createInvoice()" [disabled]="creating()">
-      {{ creating() ? 'Criando…' : 'Nova nota' }}
-    </button>
+    <a class="primary-link" routerLink="/invoices/new">Nova nota</a>
   </header>
 
   @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
-  }
-
-  @if (selectedInvoiceId()) {
-    <form class="item-form" [formGroup]="itemForm" (ngSubmit)="addItem()">
-      <div><span>ITEM DA NOTA</span><strong>Adicionar produto</strong></div>
-      <label>
-        <span>Produto</span>
-        <select formControlName="productId">
-          <option value="">Selecione</option>
-          @for (product of products(); track product.id) {
-            <option [value]="product.id">{{ product.code }} — {{ product.description }}</option>
-          }
-        </select>
-      </label>
-      <label
-        ><span>Quantidade</span><input formControlName="quantity" type="number" min="1"
-      /></label>
-      <button type="submit" [disabled]="addingItem()">
-        {{ addingItem() ? 'Adicionando…' : 'Adicionar' }}
-      </button>
-    </form>
+    <section class="error" role="alert">
+      <div>
+        <strong>Sistema indisponível</strong><span>{{ error() }}</span>
+      </div>
+      <button type="button" (click)="loadInvoices()">Tentar novamente</button>
+    </section>
   }
 
   <div class="list">
     <div class="list__header">
-      <strong>Notas desta sessão</strong><span>{{ invoices().length }}</span>
+      <strong>Notas persistidas</strong
+      ><span>{{ total() }} {{ total() === 1 ? 'nota' : 'notas' }}</span>
     </div>
-    @if (invoices().length === 0) {
-      <div class="empty">
+    @if (loading()) {
+      <div class="state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Carregando notas…</p>
+      </div>
+    } @else if (invoices().length === 0 && !error()) {
+      <div class="state">
         <b>NF</b>
         <h2>Nenhuma nota criada</h2>
-        <p>Crie a primeira nota para começar.</p>
+        <p>Crie a primeira nota para iniciar a jornada de faturamento.</p>
+        <a routerLink="/invoices/new">Criar nota</a>
       </div>
     } @else {
       @for (invoice of invoices(); track invoice.id) {
-        <article
-          [class.selected]="invoice.id === selectedInvoiceId()"
-          (click)="selectInvoice(invoice.id)"
+        <a
+          class="invoice-row"
+          [routerLink]="
+            invoice.status === 'OPEN' && invoice.processingStatus === 'IDLE'
+              ? ['/invoices/new']
+              : ['/invoices', invoice.id]
+          "
+          [queryParams]="
+            invoice.status === 'OPEN' && invoice.processingStatus === 'IDLE'
+              ? { resume: invoice.id }
+              : null
+          "
         >
           <div>
             <small>NOTA</small><strong>#{{ invoice.number }}</strong>
           </div>
-          <span class="status">● ABERTA</span>
-          <span>{{ invoice.items.length }} produtos</span>
-          @if (invoice.items.length > 0) {
-            <ul>
-              @for (item of invoice.items; track item.productId) {
-                <li>{{ item.productCode }} × {{ item.quantity }}</li>
-              }
-            </ul>
-          }
-        </article>
+          <span class="status" [class.status--closed]="invoice.status === 'CLOSED'">
+            {{ invoice.status === 'OPEN' ? '● ABERTA' : '✓ FECHADA' }}
+          </span>
+          <span
+            >{{ invoice.items.length }} {{ invoice.items.length === 1 ? 'item' : 'itens' }}</span
+          >
+          <i aria-hidden="true">→</i>
+        </a>
       }
+    }
+    @if (!loading() && !error() && total() > 0) {
+      <nav class="pagination" aria-label="Paginação de notas">
+        <button
+          data-testid="previous-page"
+          type="button"
+          [disabled]="page() === 1"
+          (click)="previousPage()"
+        >
+          ← Anterior
+        </button>
+        <span>Página {{ page() }} de {{ totalPages() }}</span>
+        <button
+          data-testid="next-page"
+          type="button"
+          [disabled]="page() === totalPages()"
+          (click)="nextPage()"
+        >
+          Próxima →
+        </button>
+      </nav>
     }
   </div>
 </section>

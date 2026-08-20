@@ -4,17 +4,19 @@
   --korp-navy-900: #203b49;
   --korp-navy-800: #2b4859;
   --korp-pink-500: #fc064b;
+  --korp-pink-600: #d00442;
   --korp-blue-400: #8cb2ca;
   --surface-50: #f8fafb;
   --text-950: #13242d;
   --text-700: #40545f;
-  --text-500: #71838c;
+  --text-500: #5f727c;
   --border: #d8e2e7;
   --success-600: #197a5b;
   --danger-600: #c92a45;
   --motion-instant: 90ms;
   --motion-fast: 140ms;
   --motion-base: 190ms;
+  --motion-normal: 190ms;
   --motion-slow: 280ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1.15);
@@ -109,6 +111,6 @@ button:not(:disabled):active {
   }
 }
 :focus-visible {
-  outline: 3px solid rgb(252 6 75 / 28%);
+  outline: 3px solid var(--korp-pink-600);
   outline-offset: 2px;
 }

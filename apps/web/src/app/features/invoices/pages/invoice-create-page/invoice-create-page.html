@@ -13,12 +13,18 @@
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
-  @if (!invoice()) {
+  @if (loading()) {
+    <div class="empty" role="status">
+      <b>NF</b>
+      <h2>Preparando emissão…</h2>
+      <p>Carregando produtos e rascunho persistido.</p>
+    </div>
+  } @else if (!invoice()) {
     <div class="empty">
       <b>NF</b>
       <h2>Começar uma nova nota</h2>
       <p>O número sequencial será reservado pelo Billing.</p>
-      <button (click)="start()" [disabled]="busy()">
+      <button type="button" (click)="start()" [disabled]="busy()">
         {{ busy() ? 'Criando…' : 'Criar nota aberta' }}
       </button>
     </div>
@@ -27,14 +33,33 @@
       <form [formGroup]="form" (ngSubmit)="add()">
         <h2>Nota #{{ current.number }}</h2>
         <label
-          >Produto<select formControlName="productId">
+          >Produto<select
+            formControlName="productId"
+            aria-describedby="invoice-product-error"
+            [attr.aria-invalid]="form.controls.productId.touched && form.controls.productId.invalid"
+          >
             <option value="">Selecione</option>
             @for (product of products(); track product.id) {
               <option [value]="product.id">{{ product.code }} — {{ product.description }}</option>
             }
-          </select></label
-        ><label>Quantidade<input type="number" min="1" formControlName="quantity" /></label
-        ><button [disabled]="busy()">Adicionar item</button>
+          </select>
+          @if (form.controls.productId.touched && form.controls.productId.invalid) {
+            <small id="invoice-product-error">Selecione um produto.</small>
+          }
+        </label>
+        <label
+          >Quantidade<input
+            type="number"
+            min="1"
+            formControlName="quantity"
+            aria-describedby="invoice-quantity-error"
+            [attr.aria-invalid]="form.controls.quantity.touched && form.controls.quantity.invalid"
+          />
+          @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+            <small id="invoice-quantity-error">Informe uma quantidade positiva.</small>
+          }
+        </label>
+        <button type="submit" [disabled]="busy()">Adicionar item</button>
       </form>
       <aside>
         <h2>Revisão</h2>
@@ -47,7 +72,12 @@
             ><span>{{ item.quantity }} un.</span>
           </article>
         }
-        <button class="secondary" (click)="finish()" [disabled]="current.items.length === 0">
+        <button
+          class="secondary"
+          type="button"
+          (click)="finish()"
+          [disabled]="busy() || current.items.length === 0"
+        >
           Revisar nota
         </button>
       </aside>

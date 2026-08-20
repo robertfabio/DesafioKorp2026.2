@@ -27,7 +27,7 @@ export class DashboardPage implements OnInit {
   ngOnInit(): void {
     forkJoin({
       products: this.productsApi.list(1, 100),
-      invoices: this.invoicesApi.list(),
+      invoices: this.invoicesApi.listAll(),
     }).subscribe({
       next: ({ products, invoices }) => {
         this.productCount.set(products.total);

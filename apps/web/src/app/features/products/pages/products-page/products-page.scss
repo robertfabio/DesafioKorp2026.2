@@ -6,7 +6,7 @@ header {
   margin-bottom: 32px;
 }
 .eyebrow {
-  color: var(--korp-pink-500);
+  color: var(--korp-pink-600);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -77,11 +77,11 @@ small,
 }
 button {
   min-height: 46px;
-  border: 1px solid var(--korp-pink-500);
+  border: 1px solid var(--korp-pink-600);
   border-radius: 7px;
   color: white;
   font-weight: 800;
-  background: var(--korp-pink-500);
+  background: var(--korp-pink-600);
   cursor: pointer;
 }
 button:disabled {

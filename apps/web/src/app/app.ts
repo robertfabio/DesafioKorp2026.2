@@ -74,9 +74,9 @@ export class App {
     },
     {
       label: 'Administração',
-      description: 'Saúde, auditoria e configurações',
+      description: 'Saúde e configurações técnicas',
       path: '/admin',
-      keywords: 'admin saude auditoria configuracoes',
+      keywords: 'admin saude configuracoes',
     },
   ];
 
@@ -102,14 +102,13 @@ export class App {
     if (path === '/invoices') return { section: 'Operação fiscal', title: 'Notas fiscais' };
     if (path.startsWith('/invoices/'))
       return { section: 'Notas fiscais', title: 'Detalhes da nota' };
+    if (path.startsWith('/print/invoices/'))
+      return { section: 'Notas fiscais', title: 'Documento para impressão' };
     if (path === '/operations') return { section: 'Engenharia', title: 'Operações' };
     if (path.startsWith('/operations/'))
       return { section: 'Engenharia / Operações', title: 'Rastreabilidade' };
     if (path === '/admin') return { section: 'Sistema', title: 'Administração' };
     if (path === '/admin/health') return { section: 'Administração', title: 'Saúde dos serviços' };
-    if (path === '/admin/audit') return { section: 'Administração', title: 'Auditoria' };
-    if (path === '/admin/ai-explainer')
-      return { section: 'Administração', title: 'Explicações com IA' };
     if (path === '/admin/settings') return { section: 'Administração', title: 'Configurações' };
     return { section: 'NFZIN', title: 'Página não encontrada' };
   });

@@ -8,7 +8,7 @@ FROM dependencies AS source
 COPY apps/web ./
 
 FROM source AS test
-RUN npm test -- --watch=false
+RUN npm test -- --watch=false --isolate=false
 
 FROM source AS build
 RUN npm run build

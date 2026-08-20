@@ -24,7 +24,7 @@ import { RouterLink } from '@angular/router';
         line-height: 1;
       }
       span {
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 0.68rem;
         font-weight: 800;
         letter-spacing: 0.14em;

@@ -11,7 +11,7 @@ header {
   margin: 36px 0 24px;
 }
 header span {
-  color: var(--korp-pink-500);
+  color: var(--korp-pink-600);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -48,7 +48,7 @@ ol .active {
 }
 .empty b {
   display: block;
-  color: var(--korp-blue-400);
+  color: var(--korp-navy-800);
   font-size: 3rem;
 }
 .workspace {
@@ -72,6 +72,10 @@ label {
   font-size: 0.8rem;
   font-weight: 700;
 }
+label small {
+  color: var(--danger-600);
+  font-size: 0.72rem;
+}
 select,
 input {
   min-height: 44px;
@@ -87,7 +91,7 @@ button {
   border-radius: 7px;
   color: #fff;
   font-weight: 800;
-  background: var(--korp-pink-500);
+  background: var(--korp-pink-600);
 }
 button:disabled {
   opacity: 0.5;

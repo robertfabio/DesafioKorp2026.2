@@ -24,7 +24,7 @@ type Health = { name: string; healthy: boolean };
         padding: 48px 40px;
       }
       .page > span {
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 0.68rem;
         font-weight: 800;
         letter-spacing: 0.14em;

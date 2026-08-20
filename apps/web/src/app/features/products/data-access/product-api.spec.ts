@@ -38,4 +38,16 @@ describe('ProductApi', () => {
     expect(request.request.params.get('pageSize')).toBe('20');
     request.flush({ items: [], page: 1, pageSize: 20, total: 1 });
   });
+
+  it('lists a product stock ledger with safe pagination', () => {
+    api.listMovements('product-id', 2, 25).subscribe((page) => expect(page.total).toBe(26));
+
+    const request = http.expectOne(
+      (candidate) => candidate.url === '/api/inventory/v1/products/product-id/movements',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('25');
+    request.flush({ items: [], page: 2, pageSize: 25, total: 26 });
+  });
 });

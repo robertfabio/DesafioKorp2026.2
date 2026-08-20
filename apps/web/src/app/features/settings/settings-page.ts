@@ -21,10 +21,7 @@ import { RouterLink } from '@angular/router';
         <p>Montserrat, Navy, Blue e Pink.</p>
       </article>
     </div>
-    <nav>
-      <a routerLink="/admin/ai-explainer">Explicador por IA</a
-      ><a routerLink="/admin/health">Saúde do sistema</a>
-    </nav>
+    <nav><a routerLink="/admin/health">Saúde do sistema</a></nav>
   </section>`,
   styles: [
     `
@@ -34,7 +31,7 @@ import { RouterLink } from '@angular/router';
       }
       .page > span,
       small {
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 0.68rem;
         font-weight: 800;
         letter-spacing: 0.14em;

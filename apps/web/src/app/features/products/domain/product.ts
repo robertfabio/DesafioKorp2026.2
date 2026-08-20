@@ -17,3 +17,25 @@ export interface ProductPage {
   readonly pageSize: number;
   readonly total: number;
 }
+
+export type StockMovementType = 'INITIAL' | 'OUT_INVOICE';
+export type StockMovementDirection = 'IN' | 'OUT';
+
+export interface StockMovement {
+  readonly id: string;
+  readonly productId: string;
+  readonly type: StockMovementType;
+  readonly direction: StockMovementDirection;
+  readonly quantity: number;
+  readonly delta: number;
+  readonly balanceAfter: number;
+  readonly referenceId: string | null;
+  readonly occurredAt: string;
+}
+
+export interface StockMovementPage {
+  readonly items: readonly StockMovement[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly total: number;
+}

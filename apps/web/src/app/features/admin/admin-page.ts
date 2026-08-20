@@ -9,7 +9,7 @@ import { RouterLink } from '@angular/router';
       <header>
         <span>ENGENHARIA E DEMONSTRAÇÃO</span>
         <h1>Administração</h1>
-        <p>Diagnóstico, rastreabilidade e recursos usados para validar o desafio.</p>
+        <p>Diagnóstico real e parâmetros usados para validar o desafio.</p>
       </header>
       <div class="grid">
         <a routerLink="/admin/health"
@@ -20,27 +20,11 @@ import { RouterLink } from '@angular/router';
           </div>
           <i>→</i></a
         >
-        <a routerLink="/admin/audit"
+        <a routerLink="/admin/settings"
           ><b>02</b>
           <div>
-            <strong>Auditoria</strong>
-            <p>Eventos e correlação operacional.</p>
-          </div>
-          <i>→</i></a
-        >
-        <a routerLink="/admin/ai-explainer"
-          ><b>03</b>
-          <div>
-            <strong>Explicador IA</strong>
-            <p>Leitura sanitizada de operações.</p>
-          </div>
-          <i>→</i></a
-        >
-        <a routerLink="/admin/settings"
-          ><b>04</b>
-          <div>
             <strong>Configurações técnicas</strong>
-            <p>Ambiente e contratos ativos.</p>
+            <p>Ambiente, integração e escopo do documento.</p>
           </div>
           <i>→</i></a
         >
@@ -54,7 +38,7 @@ import { RouterLink } from '@angular/router';
         padding: 48px 40px;
       }
       header span {
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 0.68rem;
         font-weight: 800;
         letter-spacing: 0.14em;
@@ -113,7 +97,7 @@ import { RouterLink } from '@angular/router';
         font-size: 0.82rem;
       }
       .grid i {
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 1.5rem;
         font-style: normal;
         transition: transform var(--motion-fast) var(--ease-out);

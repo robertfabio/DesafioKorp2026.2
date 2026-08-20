@@ -5,31 +5,38 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `<section class="page">
     <a routerLink="/operations">← Operações</a><span>OPERAÇÃO {{ id }}</span>
-    <h1>Fechamento da nota</h1>
+    <h1>Fluxo de fechamento</h1>
     <ol>
       <li class="done">
         <b>1</b>
         <div>
-          <strong>Solicitação preparada</strong>
-          <p>A nota está pronta para iniciar o fechamento.</p>
+          <strong>Itens bloqueados</strong>
+          <p>O Billing preserva o conteúdo da nota antes de iniciar a baixa.</p>
         </div>
       </li>
       <li class="current">
         <b>2</b>
         <div>
-          <strong>Integração assíncrona pendente</strong>
-          <p>RabbitMQ, Saga e SSE serão conectados na próxima etapa.</p>
+          <strong>Consumo idempotente</strong>
+          <p>O Billing solicita ao Inventory uma baixa atômica por HTTP.</p>
         </div>
       </li>
       <li>
         <b>3</b>
-        <div><strong>Baixa de estoque</strong></div>
+        <div>
+          <strong>Recuperação segura</strong>
+          <p>Uma falha mantém a nota aberta e permite repetir a mesma operação.</p>
+        </div>
       </li>
       <li>
         <b>4</b>
-        <div><strong>Documento pronto</strong></div>
+        <div>
+          <strong>Documento liberado</strong>
+          <p>A impressão só aparece depois da confirmação do estoque.</p>
+        </div>
       </li>
     </ol>
+    <a class="invoice-link" [routerLink]="['/invoices', id]">Abrir a nota relacionada</a>
   </section>`,
   styles: [
     `
@@ -45,7 +52,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
       .page > span {
         display: block;
         margin-top: 36px;
-        color: var(--korp-pink-500);
+        color: var(--korp-pink-600);
         font-size: 0.68rem;
         font-weight: 800;
         letter-spacing: 0.12em;
@@ -79,8 +86,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
         border-color: var(--success-600);
       }
       li.current {
-        border-color: var(--korp-pink-500);
+        border-color: var(--korp-pink-600);
         background: #fff;
+      }
+      .invoice-link {
+        display: inline-block;
+        margin-top: 20px;
+        color: var(--korp-navy-800);
+        font-weight: 800;
       }
       @media (max-width: 760px) {
         .page {
