@@ -19,8 +19,8 @@ Cadastrar um produto para uso posterior em notas.
 
 ## Invariantes
 
-- código normalizado não vazio e único;
-- descrição não vazia;
+- código normalizado não vazio, único e com até 64 caracteres;
+- descrição não vazia e com até 255 caracteres;
 - saldo inicial maior ou igual a zero.
 
 ## Resultado

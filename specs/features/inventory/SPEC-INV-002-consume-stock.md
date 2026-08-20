@@ -21,8 +21,10 @@ Consumir, de forma atômica e idempotente, os produtos de uma nota.
 ## Invariantes
 
 - toda quantidade é positiva;
-- a lista possui ao menos um produto;
+- a chave de idempotência possui de 1 a 255 caracteres;
+- a lista possui de 1 a 100 produtos antes da consolidação;
 - produtos repetidos são consolidados;
+- a consolidação rejeita soma de quantidades que exceda o limite de `int64`;
 - nenhum saldo fica negativo;
 - falta de saldo em um item desfaz todo o consumo;
 - a mesma chave e o mesmo conteúdo produzem um único efeito;

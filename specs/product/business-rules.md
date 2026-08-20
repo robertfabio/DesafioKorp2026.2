@@ -12,7 +12,8 @@
 
 - A numeração é sequencial.
 - Uma nota nasce `OPEN`.
-- Uma nota aberta pode receber e remover itens.
+- Uma nota `OPEN` com processamento `IDLE` pode receber itens.
+- Depois da primeira tentativa de fechamento, os itens permanecem imutáveis para preservar a idempotência.
 - Cada item possui produto e quantidade positiva.
 - Uma nota precisa ter ao menos um item para ser fechada.
 - Uma nota fechada é imutável e nunca retorna para aberta.
